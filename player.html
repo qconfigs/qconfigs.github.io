@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>promo V</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    #ad-link {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Видео растянется на весь блок без черных полос */
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <a id="ad-link" href="#" target="_blank" rel="noopener noreferrer">
+    <video id="ad-video" autoplay loop muted playsinline></video>
+  </a>
+
+  <script>
+    async function loadRandomAd() {
+      
+      const randomNum = Math.floor(Math.random() * 10) + 1;
+      const configUrl = `https://github.io{randomNum}.conf`;
+
+      try {
+        const response = await fetch(`${configUrl}?t=${Date.now()}`);
+        if (!response.ok) throw new Error('Конфиг не найден');
+        
+        const text = await response.text();
+        const videoMatch = text.match(/video:\s*["']([^"']+)["']/);
+        const clickMatch = text.match(/onClick:\s*["']([^"']+)["']/);
+
+        if (videoMatch && videoMatch[1]) {
+          let videoSrc = videoMatch[1];
+          
+          if (!videoSrc.startsWith('http')) videoSrc = 'https://' + videoSrc;
+          document.getElementById('ad-video').src = videoSrc;
+        }
+
+        if (clickMatch && clickMatch[1]) {
+          let clickHref = clickMatch[1];
+          if (!clickHref.startsWith('http')) clickHref = 'https://' + clickHref;
+          document.getElementById('ad-link').href = clickHref;
+        }
+      } catch (err) {
+        console.error('Ошибка загрузки рекламы:', err);
+      }
+    }
+
+    loadRandomAd();
+  </script>
+</body>
+</html>
