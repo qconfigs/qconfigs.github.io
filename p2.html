@@ -56,7 +56,7 @@
 
     async function loadRandomAd() {
       const randomNum = Math.floor(Math.random() * TOTAL_CONFIGS) + 1;
-      const configUrl = `https://qconfigs.github.io/Test_Plugin/{randomNum}.conf`;
+      const configUrl = `https://qconfigs.github.io/Test_Plugin/config${randomNum}.conf`;
 
       try {
         const response = await fetch(`${configUrl}?t=${Date.now()}`);
