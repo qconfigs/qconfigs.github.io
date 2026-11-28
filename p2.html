@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Ad</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: sans-serif;
+    }
+    #ad-link {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #debug {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 12px;
+      background: rgba(255, 0, 0, 0.7);
+      padding: 5px;
+      z-index: 10;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="debug"></div>
+  <a id="ad-link" href="#" target="_blank" rel="noopener noreferrer">
+    <video id="ad-video" autoplay loop muted playsinline></video>
+  </a>
+
+  <script>
+    const TOTAL_CONFIGS = 3;
+
+    function showError(msg) {
+      const dbg = document.getElementById('debug');
+      dbg.style.display = 'block';
+      dbg.innerText = msg;
+    }
+
+    async function loadRandomAd() {
+      const randomNum = Math.floor(Math.random() * TOTAL_CONFIGS) + 1;
+      const configUrl = `https://qconfigs.github.io/Test_Plugin/{randomNum}.conf`;
+
+      try {
+        const response = await fetch(`${configUrl}?t=${Date.now()}`);
+        if (!response.ok) throw new Error(`Ошибка ${response.status}: не найден ${configUrl}`);
+        
+        const text = await response.text();
+
+        const videoMatch = text.match(/video:\s*["']([^"']+)["']/);
+        const clickMatch = text.match(/onClick:\s*["']([^"']+)["']/);
+
+        if (videoMatch && videoMatch[1]) {
+          let videoSrc = videoMatch[1].trim();
+          if (!videoSrc.startsWith('http')) videoSrc = 'https://' + videoSrc;
+          
+          const videoEl = document.getElementById('ad-video');
+          videoEl.src = videoSrc;
+          videoEl.onerror = () => showError(`Не удалось загрузить видео: ${videoSrc}`);
+        } else {
+          showError(`В ${configUrl} не найдена строка video: "..."`);
+        }
+
+        if (clickMatch && clickMatch[1]) {
+          let clickHref = clickMatch[1].trim();
+          if (!clickHref.startsWith('http')) clickHref = 'https://' + clickHref;
+          document.getElementById('ad-link').href = clickHref;
+        }
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    loadRandomAd();
+  </script>
+</body>
+</html>
